@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intimate Sparks: Complete Secured Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <!-- LUCIDE ICONS -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PEERJS FOR P2P MULTIPLAYER -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-color, #050202); color: var(--text-color, #fce7f3); overflow-x: hidden; transition: background-color 0.8s ease, color 0.5s ease; -webkit-tap-highlight-color: transparent; }
+        h1, h2, h3, .fancy-font { font-family: 'Playfair Display', serif; }
+        .script-font { font-family: 'Dancing Script', cursive; }
+        .bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, var(--bg-grad, #4c0519) 0%, var(--bg-color, #000000) 100%); z-index: -5; transition: background 0.8s ease; }
+        .glass-panel { background: rgba(var(--glass-rgb, 40, 10, 10), 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 20px 40px rgba(0,0,0,0.6); border-radius: 1.5rem; transition: all 0.3s ease; }
+        .input-glass { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: white; outline: none; transition: all 0.2s; }
+        .input-glass:focus { border-color: var(--accent-color, #e11d48); box-shadow: 0 0 0 2px var(--accent-color, #e11d48); }
+        .btn-gradient { background: linear-gradient(135deg, var(--accent-color, #e11d48) 0%, var(--dark-accent-color, #881337) 100%); box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(var(--accent-rgb), 0.5); }
+        .game-card { transition: all 0.4s ease; cursor: pointer; position: relative; overflow: hidden; }
+        .game-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--accent-color); background: rgba(255, 255, 255, 0.1); }
+        
+        /* COUPONS */
+        .coupon-card { background: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0V0zm10 17l-7-7 7-7 7 7-7 7z' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E"); border: 2px dashed rgba(255,255,255,0.3); position: relative; transition: all 0.3s ease; }
+        .coupon-card.locked { opacity: 1; }
+        .coupon-card.won { border: 2px solid #4ade80; background: rgba(74, 222, 128, 0.15); filter: grayscale(0); opacity: 1; }
+        .coupon-hole { width: 20px; height: 20px; background: var(--bg-color); border-radius: 50%; position: absolute; top: 50%; transform: translateY(-50%); }
+        .target-badge { font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+        .target-her { background: #be185d; color: white; }
+        .target-him { background: #1e40af; color: white; }
+        .target-both { background: #7e22ce; color: white; }
+
+        /* MYSTERY CARD DICE */
+        .mystery-dice-box { width: 80px; height: 80px; background: #ffffff; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: #1a1a1a; box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 -5px 10px rgba(0,0,0,0.1); border: 2px solid #e11d48; cursor: pointer; transition: transform 0.2s; z-index: 50; }
+        .mystery-dice-box:active { transform: scale(0.95); }
+        .mystery-dice-rolling { animation: mysteryShake 0.5s infinite; }
+        @keyframes mysteryShake { 0% { transform: rotate(0deg); } 25% { transform: rotate(10deg); } 50% { transform: rotate(-10deg); } 75% { transform: rotate(5deg); } 100% { transform: rotate(0deg); } }
+
+        /* MONOPOLY DICE (3D) */
+        .scene { width: 60px; height: 60px; perspective: 400px; display: inline-block; }
+        .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: translateZ(-30px); transition: transform 1s; }
+        .cube.show-1 { transform: translateZ(-30px) rotateY(0deg); }
+        .cube.show-2 { transform: translateZ(-30px) rotateY(-90deg); }
+        .cube.show-3 { transform: translateZ(-30px) rotateY(-180deg); }
+        .cube.show-4 { transform: translateZ(-30px) rotateY(90deg); }
+        .cube.show-5 { transform: translateZ(-30px) rotateX(-90deg); }
+        .cube.show-6 { transform: translateZ(-30px) rotateX(90deg); }
+        .cube__face { position: absolute; width: 60px; height: 60px; border: 2px solid #be185d; line-height: 60px; font-size: 20px; font-weight: bold; color: #be185d; text-align: center; background: white; border-radius: 10px; box-shadow: inset 0 0 10px rgba(0,0,0,0.1); }
+        .cube__face--1 { transform: rotateY(0deg) translateZ(30px); }
+        .cube__face--2 { transform: rotateY(90deg) translateZ(30px); }
+        .cube__face--3 { transform: rotateY(180deg) translateZ(30px); }
+        .cube__face--4 { transform: rotateY(-90deg) translateZ(30px); }
+        .cube__face--5 { transform: rotateX(90deg) translateZ(30px); }
+        .cube__face--6 { transform: rotateX(-90deg) translateZ(30px); }
+
+        /* BOARD */
+        .board-container { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto; background: #1a0505; border: 4px solid #be185d; border-radius: 8px; padding: 4px; position: relative; }
+        .board-tile { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 8px; position: relative; font-weight: bold; color: #ffdde7; transition: all 0.3s; }
+        .board-tile.active-land { background: rgba(190, 24, 93, 0.4); border-color: #fff; transform: scale(0.95); }
+        .board-center { grid-column: 2 / 5; grid-row: 2 / 5; background: radial-gradient(circle, #2c020f 0%, #000000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed #be185d; box-shadow: inset 0 0 20px #be185d; padding: 10px; text-align: center; }
+        .tile-corner { background: rgba(190, 24, 93, 0.2); border-color: #be185d; }
+        .token { width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; position: absolute; z-index: 20; box-shadow: 0 0 5px black; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.27); }
+        .token-him { background: #3b82f6; top: 2px; left: 2px; }
+        .token-her { background: #be185d; bottom: 2px; right: 2px; }
+        .pulsing-heart { animation: heartbeat 1.5s infinite; filter: drop-shadow(0 0 10px #be185d); }
+        @keyframes heartbeat { 0% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* CONTRACT */
+        .contract-paper { background-color: #fff0f5; background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23eecfd8' fill-opacity='0.2'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z'/%3E%3C/g%3E%3C/svg%3E"); color: #4a0404; box-shadow: 0 0 20px rgba(0,0,0,0.5); transform: rotate(-1deg); }
+        .lipstick-stamp { position: absolute; top: 20px; right: 20px; width: 100px; height: 60px; transform: rotate(-15deg); opacity: 0.9; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2)); animation: stampAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.27) forwards; }
+        @keyframes stampAnim { from { transform: scale(1.5) rotate(-15deg); opacity: 0; } to { transform: scale(1) rotate(-15deg); opacity: 0.9; } }
+
+        /* GENERAL */
+        .screen { display: none; width: 100%; flex-direction: column; align-items: center; min-height: 80vh; justify-content: center; opacity: 0; transition: opacity 0.4s ease-in-out; }
+        .screen.active { display: flex; opacity: 1; }
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 10px; }
+        .ai-loader { border: 4px solid rgba(255, 255, 255, 0.1); border-radius: 50%; border-top: 4px solid var(--accent-color, #e11d48); width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Music Panel */
+        #music-panel { position: fixed; top: 70px; right: 20px; width: 320px; z-index: 60; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.27); }
+        #music-panel.active { transform: translateX(0); }
+        .music-track { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); transition: background 0.2s; cursor: pointer; }
+        .music-track.playing { background: rgba(var(--accent-rgb), 0.1); border-left: 3px solid var(--accent-color); }
+        .equalizer-bar { width: 3px; background: var(--accent-color); animation: equalize 1s infinite; }
+        .music-track.playing .eq-1 { height: 10px; animation-delay: 0.1s; }
+        .music-track.playing .eq-2 { height: 15px; animation-delay: 0.2s; }
+        .music-track.playing .eq-3 { height: 8px; animation-delay: 0.3s; }
+        @keyframes equalize { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.5); } }
+        
+        /* RPS & Flip Card */
+        .rps-btn { transition: transform 0.2s; position: relative; overflow: hidden; }
+        .rps-btn:active { transform: scale(0.9); }
+        .hand-shake { animation: shakeHand 1.5s ease-in-out infinite; }
+        .winner-glow { box-shadow: 0 0 30px #4ade80; border-color: #4ade80; animation: pulseWin 1s infinite; }
+        .flip-card { background-color: transparent; height: 550px; perspective: 1000px; cursor: pointer; opacity: 0; transform: scale(0.8); transition: all 0.5s ease; display: none; }
+        .flip-card.visible { display: block; opacity: 1; transform: scale(1); }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.27); transform-style: preserve-3d; box-shadow: 0 10px 20px rgba(0,0,0,0.4); border-radius: 1rem; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 1rem; border: 1px solid rgba(255, 255, 255, 0.15); overflow: hidden; }
+        .flip-card-front { background: linear-gradient(135deg, var(--card-front-1, #1a0505) 0%, var(--card-front-2, #3f0e0e) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .flip-card-back { background: rgba(var(--glass-rgb, 40, 10, 10), 0.98); transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 1.5rem; border: 2px solid var(--accent-color, #e11d48); }
+
+        /* SECURITY MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 100; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
+        .modal-overlay.active { opacity: 1; display: flex; }
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <div class="bg-overlay"></div>
+    <div id="bg-decoration"></div>
+    
+    <!-- CUSTOM FEEDBACK ELEMENT -->
+    <div id="feedback-container" class="fixed top-0 left-1/2 transform -translate-x-1/2 z-[101] w-full max-w-sm"></div>
+
+    <!-- SECURITY MODAL -->
+    <div id="password-modal" class="modal-overlay">
+        <div class="glass-panel p-8 w-full max-w-sm text-center transform scale-95 transition-transform duration-300" id="password-modal-content">
+            <div class="mb-6"><div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto border border-white/10"><i data-lucide="lock" class="w-8 h-8 text-white"></i></div></div>
+            <h3 id="pwd-modal-title" class="text-2xl font-bold fancy-font mb-2">Security Check</h3>
+            <p id="pwd-modal-desc" class="text-xs opacity-60 mb-6">Enter password to proceed.</p>
+            
+            <input type="password" id="pwd-input" placeholder="Enter Password" class="w-full p-4 rounded-xl input-glass font-bold text-center mb-4 tracking-widest text-lg">
+            
+            <!-- Change Password Fields (Hidden by default) -->
+            <div id="pwd-change-fields" class="hidden space-y-4 mb-4">
+                 <input type="password" id="pwd-new" placeholder="New Password" class="w-full p-4 rounded-xl input-glass font-bold text-center tracking-widest text-lg">
+            </div>
+
+            <div class="flex gap-3">
+                <button id="pwd-action-btn" class="flex-1 btn-gradient py-3 rounded-xl font-bold text-sm">CONFIRM</button>
+                <button onclick="window.closePasswordModal()" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-bold border border-white/10">CANCEL</button>
+            </div>
+            
+            <div id="pwd-forgot-link" class="mt-6 text-[10px] opacity-40 hover:opacity-100 cursor-pointer underline transition-opacity" onclick="window.handleForgotPass()">Forgot Password?</div>
+        </div>
+    </div>
+
+    <!-- MULTIPLAYER MODAL / SCREEN -->
+    <div id="multiplayer-modal" class="modal-overlay">
+        <div class="glass-panel p-8 w-full max-w-md text-center transform scale-95 transition-transform duration-300">
+            <h3 id="mp-title" class="text-3xl font-bold fancy-font mb-4 text-pink-300">Multiplayer Setup 💑</h3>
+            
+            <!-- Step 1: Name and Gender Selection -->
+            <div id="mp-step-1" class="space-y-6 text-left">
+                <p class="text-sm opacity-60">"Connect directly. Play intimately"</p>
+                <div>
+                    <label class="text-xs font-bold uppercase tracking-wider ml-1 opacity-70">Your Name</label>
+                    <input type="text" id="mp-player-name" placeholder="Name" class="w-full p-3 rounded-xl input-glass font-semibold" value="Player">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase tracking-wider ml-1 opacity-70">Your Gender</label>
+                    <select id="mp-player-gender" class="w-full p-4 rounded-xl input-glass font-semibold cursor-pointer">
+                        <option value="Him">Him (Male ♂️)</option>
+                        <option value="Her">Her (Female ♀️)</option>
+                    </select>
+                </div>
+                <button onclick="window.showMultiplayerStep(2)" class="btn-gradient w-full py-3 rounded-xl font-bold text-lg tracking-wide">ADVANCE TO DESIRE</button>
+            </div>
+
+            <!-- Step 2: Host or Join -->
+            <div id="mp-step-2" class="hidden space-y-6">
+                <p class="text-sm opacity-60" id="mp-welcome-msg">Welcome, Player! Now, choose your role: Dominant or Submissive.</p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <button onclick="window.hostGame()" class="flex-1 btn-gradient py-4 rounded-xl font-bold text-base bg-blue-600/50 hover:bg-blue-600/70">HOST GAME (DOMINANT)</button>
+                    <button onclick="window.showMultiplayerStep(3)" class="flex-1 btn-gradient py-4 rounded-xl font-bold text-base bg-rose-600/50 hover:bg-rose-600/70">JOIN ROOM (SUBMIT)</button>
+                </div>
+                <button onclick="window.showMultiplayerStep(1)" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold mt-4">Retreat</button>
+            </div>
+            
+            <!-- Step 3: Join Room Input -->
+            <div id="mp-step-3" class="hidden space-y-6 text-left">
+                <p class="text-sm opacity-60">Enter the code to join the room</p>
+                <input type="text" id="mp-join-code" placeholder="Partner's Room Code" class="w-full p-4 rounded-xl input-glass font-bold text-center tracking-widest text-lg uppercase">
+                <button onclick="window.joinGame()" class="btn-gradient w-full py-3 rounded-xl font-bold text-lg">JOIN NOW</button>
+                <button onclick="window.showMultiplayerStep(2)" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold mt-4">GO BACK</button>
+            </div>
+
+            <!-- Step 4: Connecting / Waiting -->
+            <div id="mp-step-4" class="hidden space-y-6">
+                <div id="mp-loading" class="ai-loader mx-auto"></div>
+                <h4 id="mp-status-heading" class="text-xl font-bold text-white fancy-font">Connection Status</h4>
+                <p id="mp-status-desc" class="text-sm opacity-70">Waiting for partner...</p>
+                <div id="mp-host-code-display" class="hidden flex flex-col items-center">
+                    <p class="text-xs opacity-50 mb-2">Send your code to your partner</p>
+                    <div class="flex items-center gap-2">
+                        <span id="mp-peer-id" class="text-2xl font-black text-yellow-400">LOADING...</span>
+                        <button onclick="window.copyToClipboard('mp-peer-id')" class="p-2 bg-yellow-400/20 rounded-full hover:bg-yellow-400/30 transition-colors"><i data-lucide="copy" class="w-4 h-4 text-yellow-400"></i></button>
+                    </div>
+                </div>
+                <button onclick="window.closeMultiplayerModal()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold mt-4">Cancel</button>
+            </div>
+            
+            <!-- Step 5: Connected (Game Ready) -->
+             <div id="mp-step-5" class="hidden space-y-6">
+                <i data-lucide="heart-handshake" class="w-16 h-16 text-green-400 mx-auto"></i>
+                <h4 class="text-xl font-bold text-green-400 fancy-font">CONNECTION SUCCESSFUL!</h4>
+                <p class="text-sm opacity-80">Coordinates locked. Destination: Pure pleasure.</p>
+                <div class="bg-white/10 p-4 rounded-xl text-xs font-mono">
+                    <p>Host: <span id="mp-host-info" class="text-blue-300"></span></p>
+                    <p>Guest: <span id="mp-guest-info" class="text-rose-300"></span></p>
+                </div>
+                <button onclick="window.closeMultiplayerModal(true)" class="btn-gradient w-full py-3 rounded-xl font-bold text-lg">Start the Pleasure</button>
+            </div>
+        </div>
+    </div>
+    
+    <header id="main-header" class="w-full max-w-5xl flex justify-between items-center py-4 z-50 fixed top-0 px-4 backdrop-blur-sm bg-black/20 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="flex items-center gap-2 cursor-pointer hover:opacity-80" onclick="window.showScreen('home')">
+            <div class="p-2 bg-white/10 rounded-lg"><i data-lucide="layout-grid" class="w-5 h-5 text-white"></i></div>
+            <span class="font-bold tracking-wider hidden md:block">HOME</span>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="window.toggleMusicPanel()" class="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors relative"><i data-lucide="music" class="w-5 h-5 text-white"></i><span id="music-indicator" class="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full hidden"></span></button>
+            <button onclick="window.openMultiplayerModal()" class="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors relative" id="mp-status-btn" title="Multiplayer Status"><i data-lucide="users" class="w-5 h-5 text-white" id="mp-status-icon"></i><span id="mp-connected-dot" class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-black"></span></button>
+            <button onclick="window.showScreen('setup')" class="bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors"><i data-lucide="settings" class="w-5 h-5 text-white"></i></button>
+        </div>
+    </header>
+
+    <!-- VIDEO CALL PANEL -->
+    <div id="call-panel" class="fixed top-20 left-4 z-50 glass-panel p-2 flex-col items-center gap-2 hidden transition-all duration-300 border-green-500/50">
+        <div class="relative w-32 h-24 bg-black rounded-lg overflow-hidden border border-white/20">
+            <video id="remote-video" autoplay class="w-full h-full object-cover"></video>
+            <span class="absolute top-1 left-1 text-[8px] font-bold px-1 bg-white/20 rounded text-green-300">PARTNER</span>
+        </div>
+        <div class="relative w-20 h-16 bg-black rounded-lg overflow-hidden border border-red-500/50">
+            <video id="local-video" autoplay muted class="w-full h-full object-cover transform scale-x-[-1]"></video>
+            <span class="absolute top-0 left-0 text-[8px] font-bold px-1 bg-white/20 rounded text-white/50">YOU</span>
+        </div>
+        <div class="flex gap-2">
+            <button id="btn-video-toggle" onclick="window.toggleVideo()" class="p-2 rounded-full bg-white/10 hover:bg-red-500/50"><i data-lucide="video" class="w-4 h-4 text-red-400" id="icon-video"></i></button>
+            <button id="btn-audio-toggle" onclick="window.toggleAudio()" class="p-2 rounded-full bg-white/10 hover:bg-green-500/50"><i data-lucide="mic" class="w-4 h-4 text-green-400" id="icon-mic"></i></button>
+        </div>
+    </div>
+    
+    <div id="music-panel" class="glass-panel p-4">
+        <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-2">
+            <h3 class="font-bold fancy-font">Mood Music 🎵</h3>
+            <button onclick="window.toggleMusicPanel()" class="text-white/50 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="track-list" class="flex flex-col mb-4"></div>
+        <div class="flex items-center gap-2 mt-2">
+            <i data-lucide="volume-2" class="w-4 h-4 opacity-50"></i>
+            <input type="range" min="0" max="1" step="0.1" value="0.5" class="w-full h-1 bg-white/20 rounded-lg appearance-none cursor-pointer" oninput="window.setVolume(this.value)">
+        </div>
+    </div>
+
+    <div id="app" class="w-full max-w-5xl relative z-10 mt-16 pb-12">
+        <!-- 1. SETUP -->
+        <div id="screen-setup" class="screen active min-h-screen">
+            <div class="glass-panel p-8 md:p-12 w-full max-w-md text-center space-y-8 fade-in-up">
+                <div class="inline-block p-5 rounded-full bg-white/5 border border-white/10 mb-2 float">
+                    <i data-lucide="infinity" class="w-16 h-16 text-white/90"></i>
+                </div>
+                <div>
+                    <h1 class="text-4xl md:text-5xl font-black mb-2 text-transparent bg-clip-text bg-gradient-to-r from-white to-white/60">COMPLETE EDITION</h1>
+                    <p class="text-xs uppercase tracking-[0.2em] opacity-60">Fixed Cards & Dark Monopoly</p>
+                </div>
+                <div class="space-y-4 text-left">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="text-xs font-bold uppercase tracking-wider ml-1 opacity-70">He is... ♂️</label><input type="text" id="input-him" placeholder="Name" class="w-full p-3 rounded-xl input-glass font-semibold" value="Him"></div>
+                        <div><label class="text-xs font-bold uppercase tracking-wider ml-1 opacity-70">She is... ♀️</label><input type="text" id="input-her" placeholder="Name" class="w-full p-3 rounded-xl input-glass font-semibold" value="Her"></div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold uppercase tracking-wider ml-1 opacity-70">Vibe 🎨</label>
+                        <select id="theme-selector" onchange="window.applyTheme(this.value)" class="w-full p-4 rounded-xl input-glass font-semibold cursor-pointer">
+                            <option value="red">🔥 Passion Red</option><option value="maroon">🩸 Maroon Dark</option><option value="hotpink">💖 Hot Pink</option><option value="purple">🔮 Neon Purple</option><option value="blue">🌊 Deep Blue</option><option value="emerald">💚 Emerald</option><option value="gold">🏆 Gold</option><option value="black">⚫ Pure Black</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="window.startGameSuite()" class="btn-gradient w-full py-4 rounded-xl font-bold text-lg tracking-wide shadow-xl">ENTER THE SUITE</button>
+                <button onclick="window.openMultiplayerModal()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold mt-4 flex justify-center items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> START MULTIPLAYER</button>
+            </div>
+        </div>
+           
+        <!-- 2. HOME -->
+        <div id="screen-home" class="screen">
+            <div class="text-center mb-8 fade-in-up">
+                <h2 class="text-3xl md:text-4xl font-bold fancy-font mb-2">Choose Adventure</h2>
+                <p class="text-sm opacity-60" id="welcome-msg">Welcome</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full fade-in-up" style="animation-delay: 0.1s">
+                <div onclick="window.showScreen('tod'); window.initTOD();" class="game-card glass-panel p-6 flex flex-col items-center gap-4 text-center group">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20"><i data-lucide="zap" class="w-7 h-7 text-blue-400"></i></div>
+                    <div><h3 class="text-lg font-bold mb-1">Truth/Dare</h3><p class="text-[10px] opacity-60">Classic Fun</p></div>
+                </div>
+                <div onclick="window.showScreen('cards'); window.initCards();" class="game-card glass-panel p-6 flex flex-col items-center gap-4 text-center group">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-500/10 flex items-center justify-center border border-rose-500/20"><i data-lucide="layers" class="w-7 h-7 text-rose-400"></i></div>
+                    <div><h3 class="text-lg font-bold mb-1">Mystery Cards</h3><p class="text-[10px] opacity-60">50+ Positions</p></div>
+                </div>
+                <div onclick="window.showScreen('story'); window.initStory();" class="game-card glass-panel p-6 flex flex-col items-center gap-4 text-center group">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20"><i data-lucide="feather" class="w-7 h-7 text-emerald-400"></i></div>
+                    <div><h3 class="text-lg font-bold mb-1">AI Fantasies</h3><p class="text-[10px] opacity-60">Roleplay Scripts</p></div>
+                </div>
+                <div onclick="window.showScreen('coupons');" class="game-card glass-panel p-6 flex flex-col items-center gap-4 text-center group">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center border border-amber-500/20"><i data-lucide="ticket" class="w-7 h-7 text-amber-400"></i></div>
+                    <div><h3 class="text-lg font-bold mb-1">Coupons</h3><p class="text-[10px] opacity-60">Win & Sign</p></div>
+                </div>
+                <div onclick="window.initMonopoly();" class="game-card glass-panel p-6 flex flex-col items-center gap-4 text-center group col-span-1 md:col-span-2 lg:col-span-1 border-2 border-purple-500/30">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center border border-purple-500/20"><i data-lucide="layout-dashboard" class="w-7 h-7 text-purple-400"></i></div>
+                    <div><h3 class="text-lg font-bold mb-1">Monopoly</h3><p class="text-[10px] opacity-60">Dark Board Race</p></div>
+                </div>
+            </div>
+            <div class="mt-8 flex gap-4">
+                <button onclick="window.showSavedStories()" class="text-sm opacity-60 hover:opacity-100 flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-white/5 transition-all"><i data-lucide="bookmark" class="w-4 h-4"></i> Saved</button>
+                <button onclick="window.showVault()" class="text-sm text-amber-400 hover:text-amber-300 flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 transition-all border border-amber-500/20"><i data-lucide="lock" class="w-4 h-4"></i> Vault 🔐</button>
+            </div>
+        </div>
+
+        <!-- 4. CARDS (FIXED DICE) -->
+        <div id="screen-cards" class="screen">
+            <button onclick="window.goToHome()" class="absolute top-20 left-4 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors z-20"><i data-lucide="arrow-left" class="w-5 h-5 text-white"></i></button>
+            <div class="w-full max-w-lg flex flex-col items-center gap-8">
+                <div class="text-center"><h2 class="text-3xl font-bold fancy-font">Roll the Dice 🎲</h2><p class="text-sm opacity-60 mt-2">Let fate decide your position</p></div>
+                <div class="flex justify-center items-center py-8">
+                    <div id="mystery-dice-box" class="mystery-dice-box" onclick="window.rollDice()">
+                        <span id="dice-val">?</span>
+                    </div>
+                </div>
+                <div id="card-display-area" class="w-full relative h-[550px] flex items-center justify-center">
+                    <div id="card-placeholder" class="text-white/30 font-bold text-xl">Waiting for roll...</div>
+                    <div id="active-card" class="flip-card w-full max-w-sm">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front"><i data-lucide="gift" class="w-16 h-16 text-white/70 mb-4"></i><h3 class="text-3xl font-bold fancy-font tracking-widest">REVEAL</h3></div>
+                            <div class="flip-card-back">
+                                <div class="text-center mt-4"><div class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-3 border border-white/20"><i id="card-icon" data-lucide="heart" class="w-8 h-8"></i></div><h3 id="card-title" class="text-2xl font-bold fancy-font leading-tight text-white mb-1">Title</h3><p id="card-tease" class="text-xs font-bold uppercase tracking-widest text-rose-300">Tease</p></div>
+                                <div class="w-full bg-black/30 p-5 rounded-xl border border-white/10 my-4 overflow-y-auto custom-scroll" style="max-height: 250px;"><div id="card-method" class="text-sm md:text-base italic text-white/90 leading-relaxed text-left"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TOD -->
+        <div id="screen-tod" class="screen">
+            <div class="w-full max-w-md glass-panel p-8 relative min-h-[400px] flex flex-col justify-between">
+                <button onclick="window.goToHome()" class="absolute top-4 left-4 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors z-10"><i data-lucide="arrow-left" class="w-5 h-5 text-white"></i></button>
+                <div class="text-center pt-8">
+                    <span id="tod-turn" class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded bg-white/10">Player's Turn</span>
+                    <h2 class="text-3xl font-bold fancy-font mt-4">Make a Choice</h2>
+                </div>
+                <div id="tod-choice-btns" class="space-y-3 mt-8">
+                    <button onclick="window.todAction('Truth')" class="w-full p-4 rounded-xl border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 transition-all flex justify-between items-center group cursor-pointer"><span class="font-bold text-blue-200">TRUTH</span><i data-lucide="message-circle" class="w-5 h-5 text-blue-300"></i></button>
+                    <button onclick="window.todAction('Dare')" class="w-full p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-all flex justify-between items-center group cursor-pointer"><span class="font-bold text-rose-200">DARE</span><i data-lucide="flame" class="w-5 h-5 text-rose-300"></i></button>
+                </div>
+                <div id="tod-result" class="hidden flex-col items-center text-center mt-4 fade-in-up">
+                    <div class="mb-4"><span id="tod-type-badge" class="text-[10px] font-bold px-2 py-1 rounded border">TRUTH</span></div>
+                    <p id="tod-text" class="text-lg font-medium leading-relaxed mb-8">Loading...</p>
+                    <button onclick="window.todNextTurn()" class="btn-gradient w-full py-3 rounded-lg font-bold text-sm">Next Turn</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. AI STORY -->
+        <div id="screen-story" class="screen">
+            <div id="story-step-1" class="w-full max-w-lg glass-panel p-6 flex flex-col h-[600px] relative">
+                <button onclick="window.goToHome()" class="absolute top-4 right-4 p-2 bg-white/10 rounded-full z-10"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <h2 class="text-2xl font-bold mb-4">Select Fantasy 🎭</h2>
+                <div id="roles-list" class="overflow-y-auto custom-scroll flex-grow pr-2 space-y-2"></div>
+            </div>
+            <div id="story-step-2" class="hidden w-full max-w-lg glass-panel p-8 space-y-8">
+                <div class="flex items-center gap-2 cursor-pointer opacity-70 hover:opacity-100" onclick="window.storyNav(1)"><i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="text-xs uppercase font-bold">Back</span></div>
+                <div>
+                    <label class="block text-sm font-bold uppercase tracking-wider mb-4 opacity-80">Who Starts?</label>
+                    <div class="grid grid-cols-2 gap-4"><button onclick="window.setStoryActor('Him')" class="story-actor-btn btn-option p-4 rounded-xl flex flex-col items-center"><span class="text-2xl mb-1">🤵</span> Him</button><button onclick="window.setStoryActor('Her')" class="story-actor-btn btn-option p-4 rounded-xl flex flex-col items-center"><span class="text-2xl mb-1">💃</span> Her</button></div>
+                </div>
+                <div><label class="block text-sm font-bold uppercase tracking-wider mb-4 opacity-80">Resistance Level</label><input type="range" min="1" max="3" value="1" class="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer" oninput="window.state.story.diff = parseInt(this.value)"><div class="flex justify-between text-[10px] uppercase mt-2 opacity-50 font-bold"><span>Hesitant</span><span>Hard</span><span>Forbidden</span></div></div>
+                <button onclick="window.generateAIStory()" class="btn-gradient w-full py-4 rounded-xl font-bold text-lg shadow-xl flex justify-center items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5"></i> Generate with AI</button>
+            </div>
+            <div id="story-step-3" class="hidden w-full max-w-2xl glass-panel p-8 relative flex flex-col h-[70vh]">
+                <div class="flex justify-between items-start mb-4 border-b border-white/10 pb-4">
+                    <div><h3 id="story-role-title" class="text-xl font-bold text-white fancy-font">AI Scenario</h3></div>
+                    <div class="flex gap-2"><button onclick="window.saveCurrentStory()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="bookmark" class="w-5 h-5"></i></button><button onclick="window.copyStory()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="copy" class="w-5 h-5"></i></button><button onclick="window.storyNav(2)" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="rotate-ccw" class="w-5 h-5"></i></button></div>
+                </div>
+                <div id="ai-loading" class="hidden flex-col items-center justify-center h-full"><div class="ai-loader mb-4"></div><p>Dreaming...</p></div>
+                <div id="story-content" class="overflow-y-auto custom-scroll pr-4 text-base md:text-lg leading-loose font-medium text-gray-200 story-text"></div>
+            </div>
+        </div>
+        
+        <!-- 5.5 STORY VIEWER MODAL -->
+        <div id="screen-view-story" class="screen">
+            <div class="w-full max-w-2xl glass-panel p-8 relative flex flex-col h-[80vh]">
+                <div class="flex justify-between items-start mb-4 border-b border-white/10 pb-4">
+                    <div><h3 id="view-story-role" class="text-xl font-bold text-white fancy-font">Role Name</h3><p id="view-story-date" class="text-xs opacity-50 font-mono mt-1">Date</p></div>
+                    <button onclick="window.showSavedStories()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div id="view-story-content" class="overflow-y-auto custom-scroll pr-4 text-base md:text-lg leading-loose font-medium text-gray-200 story-text flex-grow"></div>
+                <div class="mt-4 pt-4 border-t border-white/10 flex justify-end">
+                     <button onclick="window.copySavedStory()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 transition-all text-sm font-bold border border-white/10"><i data-lucide="copy" class="w-4 h-4"></i> Copy Text</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. COUPONS -->
+        <div id="screen-coupons" class="screen">
+            <div id="coupon-list-view" class="w-full max-w-3xl glass-panel p-6 h-[80vh] flex flex-col">
+                <div class="flex items-center gap-4 mb-6 flex-shrink-0">
+                    <button onclick="window.goToHome()" class="p-2 bg-white/10 rounded-full"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                    <div><h2 class="text-2xl font-bold fancy-font">Win a Coupon 🎟️</h2><p class="text-xs opacity-60">Strategy Battle. Resets Daily.</p></div>
+                </div>
+                <div id="coupons-grid" class="overflow-y-auto custom-scroll flex-grow pr-2 grid grid-cols-1 md:grid-cols-2 gap-4 pb-4"></div>
+            </div>
+            <!-- RPS ARENA -->
+            <div id="rps-arena" class="hidden w-full max-w-md glass-panel p-8 text-center min-h-[400px] flex flex-col justify-center">
+                <button onclick="window.closeRPS(false)" class="absolute top-4 left-4 p-2 bg-white/10 rounded-full"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                <h3 class="text-xl font-bold text-amber-300 mb-2">Battle Arena</h3>
+                <p id="rps-status" class="text-sm opacity-80 mb-6 font-mono tracking-widest uppercase">Round 1</p>
+                <div id="rps-selection-area">
+                    <p class="text-lg font-bold mb-8 text-white" id="p1-name-display">Him's Turn</p>
+                    <div class="flex justify-center gap-6">
+                        <button onclick="window.playRPSMove('rock')" class="rps-btn bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-blue-400"><i data-lucide="hexagon" class="w-12 h-12 text-gray-400 fill-gray-400/20"></i><span class="block text-xs mt-2 uppercase font-bold tracking-wider">Rock</span></button>
+                        <button onclick="window.playRPSMove('paper')" class="rps-btn bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-blue-400"><i data-lucide="file-text" class="w-12 h-12 text-white fill-white/20"></i><span class="block text-xs mt-2 uppercase font-bold tracking-wider">Paper</span></button>
+                        <button onclick="window.playRPSMove('scissors')" class="rps-btn bg-white/5 p-6 rounded-2xl border border-white/10 hover:border-blue-400"><i data-lucide="scissors" class="w-12 h-12 text-red-400"></i><span class="block text-xs mt-2 uppercase font-bold tracking-wider">Scissors</span></button>
+                    </div>
+                </div>
+                <div id="rps-countdown" class="hidden">
+                    <div class="flex justify-center gap-12 text-6xl">
+                        <div class="hand-shake"><i data-lucide="thumbs-up" class="w-24 h-24 text-blue-400 rotate-90"></i></div>
+                        <div class="hand-shake" style="animation-delay:0.1s"><i data-lucide="thumbs-up" class="w-24 h-24 text-rose-400 rotate-90 scale-x-[-1]"></i></div>
+                    </div>
+                    <h2 id="countdown-text" class="text-4xl font-black mt-8 text-white">READY...</h2>
+                </div>
+                <div id="rps-result-area" class="hidden">
+                    <div class="flex justify-center items-center gap-8 mb-6"><div id="res-icon-1" class="p-4 bg-blue-500/20 rounded-xl"></div><div class="text-xl font-bold opacity-50">VS</div><div id="res-icon-2" class="p-4 bg-rose-500/20 rounded-xl"></div></div>
+                    <h2 id="rps-winner-text" class="text-3xl font-bold fancy-font mb-6 text-green-400">Him Wins!</h2>
+                    <p id="rps-result-desc" class="text-sm opacity-70 mb-6">Coupon Unlocked!</p>
+                    <button id="claim-btn" onclick="window.closeRPS(true)" class="btn-gradient w-full py-4 rounded-xl font-bold text-lg shadow-lg">Confirm</button>
+                    <button id="contract-btn" onclick="window.openContractSign(false)" class="hidden btn-gradient bg-gradient-to-r from-amber-600 to-yellow-600 w-full py-4 rounded-xl font-bold text-lg shadow-lg border border-yellow-400/50">Proceed to Sign Contract ✍️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. MONOPOLY GAME SCREEN -->
+        <div id="screen-monopoly" class="screen">
+            <div class="w-full max-w-lg glass-panel p-4 relative flex flex-col items-center justify-center min-h-[90vh]">
+                <div class="flex justify-between items-center w-full mb-4">
+                    <button onclick="window.goToHome()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                    <div class="text-center">
+                        <h3 class="font-bold fancy-font text-xl text-pink-300">Monopoly of Love</h3>
+                        <p class="text-[10px] font-mono opacity-70" id="mono-turn-text">Turn: Him</p>
+                    </div>
+                    <button onclick="window.resetMonopoly()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+                </div>
+                <div id="monopoly-board" class="board-container">
+                    <div class="board-center" id="board-center-area">
+                        <i data-lucide="heart" class="w-8 h-8 text-pink-500 pulsing-heart fill-pink-600 mb-2"></i>
+                        <h2 class="text-xs font-black text-center text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-purple-300 fancy-font mb-1">ZONE OF DESIRE</h2>
+                        <div id="mono-active-desc" class="text-[10px] font-bold text-white/90 leading-tight mt-1 px-1 border-t border-pink-500/30 pt-1">Roll to begin the seduction...</div>
+                    </div>
+                </div>
+                <div class="mt-8 flex flex-col items-center gap-4 w-full">
+                    <div class="scene">
+                        <div class="cube" id="dice-cube">
+                            <div class="cube__face cube__face--1">1</div><div class="cube__face cube__face--2">2</div><div class="cube__face cube__face--3">3</div>
+                            <div class="cube__face cube__face--4">4</div><div class="cube__face cube__face--5">5</div><div class="cube__face cube__face--6">6</div>
+                        </div>
+                    </div>
+                    <button id="btn-roll-mono" onclick="window.rollMonopolyDice()" class="btn-gradient px-8 py-3 rounded-xl font-bold text-sm shadow-lg border border-white/20">ROLL DICE 🎲</button>
+                    <p id="mono-msg" class="text-xs font-bold text-yellow-300 h-4">Roll to start...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. CONTRACT SIGNING -->
+        <div id="screen-contract" class="screen">
+            <div class="contract-paper p-8 md:p-12 w-full max-w-lg shadow-2xl relative text-gray-900 mx-4" style="min-height: 500px;">
+                <div class="lipstick-stamp hidden" id="contract-stamp">
+                    <svg viewBox="0 0 100 60" fill="#be185d" xmlns="http://www.w3.org/2000/svg"><path d="M10,30 Q30,5 50,30 Q70,5 90,30 Q70,55 50,40 Q30,55 10,30 Z M20,30 Q50,60 80,30 Q50,45 20,30 Z" opacity="0.7"/><path d="M15,28 Q35,10 50,28 Q65,10 85,28 Q65,45 50,35 Q35,45 15,28 Z" fill="none" stroke="#9d174d" stroke-width="2"/></svg>
+                </div>
+                <div class="flex justify-between items-start border-b-2 border-pink-900/20 pb-4 mb-6">
+                    <div><h2 class="text-3xl font-bold uppercase tracking-widest font-serif text-pink-900">Sweet Deal</h2><p class="text-xs italic font-serif opacity-70 mt-1 text-pink-800">Binding by desire, sealed with a kiss.</p></div>
+                    <div class="text-right"><p class="text-[10px] font-bold uppercase tracking-wider text-pink-900/50">DATE</p><p id="contract-date" class="font-serif font-bold text-pink-900"></p></div>
+                </div>
+                <div class="font-serif text-lg leading-loose space-y-6 text-pink-950">
+                    <p>I, <span id="contract-loser" class="font-bold border-b-2 border-dotted border-pink-400 px-2 text-pink-700">Name</span>, confess that I lost... fair and square.</p>
+                    <p>My punishment is My pleasure. I promise to fulfill <span id="contract-winner" class="font-bold text-pink-700">Name</span>'s desire without complaint, hesitation, or clothes...If you want...</p>
+                    <div class="bg-white/50 p-4 border border-pink-300 rounded-lg my-4 rotate-1 shadow-sm"><p class="text-xs uppercase font-bold text-pink-400 mb-1">The Demand:</p><p id="contract-title" class="text-xl font-bold font-serif text-center text-pink-800"></p></div>
+                    <p class="text-sm italic opacity-70 mt-4 text-center">"Locked in the vault. No take-backs."</p>
+                </div>
+                <div class="mt-12 pt-6 border-t-2 border-pink-900/20 flex justify-between items-end">
+                    <div class="text-center w-1/2"><div class="h-10 border-b border-pink-400 w-full mb-1 flex items-end justify-center"><span id="contract-sign-display" class="script-font text-3xl text-pink-600 transform -rotate-6"></span></div><p class="text-[10px] uppercase tracking-wider text-pink-400">Loser's Signature</p></div>
+                </div>
+                <button id="btn-sign-deal" onclick="window.signDeal()" class="mt-8 w-full py-4 bg-pink-900 text-white font-bold uppercase tracking-widest hover:bg-pink-800 transition-all shadow-lg text-sm rounded-lg">Seal with a Kiss 💋</button>
+                <button id="btn-close-contract" onclick="window.showVault()" class="hidden mt-8 w-full py-4 bg-gray-800 text-white font-bold uppercase tracking-widest hover:bg-gray-900 transition-all shadow-lg text-sm rounded-lg">Close Contract</button>
+            </div>
+        </div>
+
+        <!-- 8. VAULT -->
+        <div id="screen-vault" class="screen">
+            <div class="w-full max-w-2xl glass-panel p-8 flex flex-col h-[85vh]">
+                <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                    <h2 class="text-2xl font-bold fancy-font flex items-center gap-2">Contract Vault <i data-lucide="lock" class="w-5 h-5 text-amber-400"></i></h2>
+                    <div class="flex gap-2">
+                        <button onclick="window.openSecuritySettings()" class="p-2 hover:bg-white/10 rounded-full text-white/50 hover:text-white" title="Security Settings"><i data-lucide="shield-check" class="w-5 h-5"></i></button>
+                        <button onclick="window.goToHome()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <button onclick="window.filterVault('Him')" class="p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 hover:bg-blue-500/20 text-xs font-bold uppercase tracking-widest text-blue-300">Him's Assets</button>
+                    <button onclick="window.filterVault('Her')" class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 text-xs font-bold uppercase tracking-widest text-rose-300">Her's Assets</button>
+                </div>
+                <div id="vault-list" class="overflow-y-auto custom-scroll flex-grow space-y-4 pr-2"></div>
+            </div>
+        </div>
+
+        <!-- SAVED -->
+        <div id="screen-saved" class="screen">
+            <div class="w-full max-w-2xl glass-panel p-8 flex flex-col h-[80vh]">
+                <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                    <h2 class="text-2xl font-bold fancy-font">Saved Stories</h2>
+                    <button onclick="window.goToHome()" class="p-2 hover:bg-white/10 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div id="saved-list" class="overflow-y-auto custom-scroll flex-grow space-y-4"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // --- GLOBAL HELPERS & VARS ---
+        window.state = {
+            names: { Him: "Him", Her: "Her" },
+            theme: "red",
+            todTurn: "Him",
+            story: { role: null, type: null, actor: null, diff: 1 },
+            currentAIStory: "",
+            rps: { p1Move: null, p2Move: null, currentCoupon: null, resultStatus: null, tempWinner: null, tempLoser: null, isAutoSaved: false },
+            vault: [],
+            monopoly: { p1: 0, p2: 0, turn: 'Him', isRolling: false, lastRoll: 0 },
+            dice: { isRolling: false },
+            passwords: JSON.parse(localStorage.getItem('vaultPasswords')) || { Him: null, Her: null },
+            tempAuth: { action: null, targetId: null, role: null },
+            isMultiplayer: false,
+            myRole: null, 
+            myPeer: null,
+            connection: null,
+            peerId: null,
+            isHost: false,
+        };
+        // VIDEO/MIC STREAM STATE 
+        window.localStream = null; 
+        window.remoteCall = null;
+
+        let timerInterval = null;
+        let couponStatus = JSON.parse(localStorage.getItem('couponStatus')) || {};
+        let savedVault = JSON.parse(localStorage.getItem('contractVault')) || [];
+        const lastReset = localStorage.getItem('lastReset');
+        const today = new Date().toDateString();
+        if(lastReset !== today) {
+            couponStatus = {};
+            localStorage.setItem('couponStatus', JSON.stringify(couponStatus));
+            localStorage.setItem('lastReset', today);
+        }
+
+        // Feedback
+        window.showFeedback = (message, isError = false) => {
+            const container = document.getElementById('feedback-container');
+            container.innerHTML = '';
+            const feedbackEl = document.createElement('div');
+            feedbackEl.id = 'temp-feedback';
+            feedbackEl.className = `p-4 rounded-b-xl shadow-2xl transition-all duration-300 transform ${isError ? 'bg-red-700' : 'bg-green-700'} text-white font-bold opacity-0 -translate-y-full`;
+            feedbackEl.textContent = message;
+            container.appendChild(feedbackEl);
+            setTimeout(() => { feedbackEl.classList.remove('opacity-0', '-translate-y-full'); }, 10);
+            setTimeout(() => { feedbackEl.classList.add('-translate-y-full', 'opacity-0'); setTimeout(() => feedbackEl.remove(), 300); }, 3000);
+        };
+        
+        // Copy
+        window.copyToClipboard = (elementId) => {
+            const el = document.getElementById(elementId);
+            const textToCopy = el.textContent.trim();
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try { document.execCommand('copy'); window.showFeedback("Code copied!"); } catch (err) { window.showFeedback("Copy failed.", true); }
+            document.body.removeChild(textarea);
+        };
+
+        // Theme
+        window.applyTheme = (t) => {
+            window.state.theme = t; 
+            const th = { 
+                red: { bg: '#0f0505', grad: '#450a0a', accent: '#ef4444', dark: '#991b1b', glass: '40, 10, 10' },
+                maroon: { bg: '#1a0505', grad: '#3f0e0e', accent: '#9f1239', dark: '#881337', glass: '50, 5, 5' },
+                hotpink: { bg: '#1f0516', grad: '#500738', accent: '#ec4899', dark: '#be185d', glass: '50, 10, 40' },
+                purple: { bg: '#0f0518', grad: '#3b0764', accent: '#a855f7', dark: '#6b21a8', glass: '30, 5, 40' },
+                blue: { bg: '#020617', grad: '#172554', accent: '#3b82f6', dark: '#1e40af', glass: '5, 15, 40' },
+                emerald: { bg: '#021408', grad: '#064e3b', accent: '#10b981', dark: '#047857', glass: '5, 40, 15' },
+                gold: { bg: '#161002', grad: '#422006', accent: '#fbbf24', dark: '#b45309', glass: '40, 30, 5' },
+                black: { bg: '#000000', grad: '#18181b', accent: '#71717a', dark: '#27272a', glass: '20, 20, 20' }
+            }[t] || { bg: '#0f0505', grad: '#450a0a', accent: '#ef4444', dark: '#991b1b', glass: '40, 10, 10' };
+            const r = document.documentElement.style;
+            r.setProperty('--bg-color', th.bg); r.setProperty('--bg-grad', th.grad); r.setProperty('--accent-color', th.accent); r.setProperty('--dark-accent-color', th.dark); r.setProperty('--glass-rgb', th.glass); r.setProperty('--card-front-1', th.bg); r.setProperty('--card-front-2', th.grad);
+        };
+
+        window.updateTimers = () => {
+            document.querySelectorAll('.timer-display').forEach(el => {
+                const target = parseInt(el.getAttribute('data-target'));
+                const diff = target - Date.now();
+                if (diff <= 0) { el.textContent = "Refreshing..."; location.reload(); }
+                else {
+                    const hrs = Math.floor(diff / (1000 * 60 * 60));
+                    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    el.textContent = `Resets in: ${hrs}h ${mins}m`;
+                }
+            });
+        };
+        window.startTimerInterval = () => { if (timerInterval) clearInterval(timerInterval); timerInterval = setInterval(window.updateTimers, 1000); };
+        window.stopTimerInterval = () => { if (timerInterval) clearInterval(timerInterval); };
+
+        // --- FIREBASE CONFIGURATION (USER PROVIDED) ---
+        const userProvidedConfig = {
+            apiKey: "AIzaSyCyURtOXx0mAGjujNZAnQ28_cZCYx2GtpM",
+            authDomain: "intimatesparks-5c16e.firebaseapp.com",
+            projectId: "intimatesparks-5c16e",
+            storageBucket: "intimatesparks-5c16e.firebasestorage.app",
+            messagingSenderId: "72771072282",
+            appId: "1:72771072282:web:081a274a4e10a8da193ca3"
+        };
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : JSON.stringify(userProvidedConfig));
+        const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId; 
+        let db, auth, userId;
+
+        async function initFirebase() {
+            if (!firebaseConfig.apiKey) return; 
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            if (typeof __initial_auth_token !== 'undefined') { await signInWithCustomToken(auth, __initial_auth_token); } else { await signInAnonymously(auth); }
+            userId = auth.currentUser?.uid || crypto.randomUUID();
+        }
+        initFirebase();
+
+        // Music setup 
+        const musicTracks = [
+            { title: "Midnight Whisper", url: "https://files.catbox.moe/ctp28w.mp3" },
+            { title: "Deep Connection", url: "https://files.catbox.moe/tsxafc.mp3" },
+            { title: "Slow Burn", url: "https://files.catbox.moe/mjnnzi.mp3" },
+            { title: "Rhythmic Touch", url: "https://files.catbox.moe/ted4cp.mp3" },
+            { title: "Afterglow", url: "https://files.catbox.moe/gsox20.mp3" },
+            { title: "Calm Heartbeat", url: "https://files.catbox.moe/8dl3b6.mp3" },
+        ];
+        let audio = new Audio();
+        let currentTrackIndex = 0;
+        let isMusicPlaying = false;
+
+        window.toggleMusicPanel = () => document.getElementById('music-panel').classList.toggle('active');
+        window.initMusicPlayer = () => {
+            const list = document.getElementById('track-list'); list.innerHTML = '';
+            musicTracks.forEach((track, index) => {
+                const el = document.createElement('div'); el.className = 'music-track rounded-lg'; el.id = `track-${index}`;
+                el.innerHTML = `<div class="flex items-center gap-3"><i data-lucide="music" class="w-4 h-4"></i><span class="text-sm font-bold opacity-80">${track.title}</span></div><div class="flex gap-1 items-end h-4 mr-2 opacity-0 playing-indicator"><div class="equalizer-bar eq-1"></div><div class="equalizer-bar eq-2"></div><div class="equalizer-bar eq-3"></div></div>`;
+                el.onclick = () => window.playTrack(index);
+                list.appendChild(el);
+            });
+            if (window.lucide) lucide.createIcons();
+            audio.onended = () => { const nextIndex = (currentTrackIndex + 1) % musicTracks.length; window.playTrack(nextIndex); };
+        };
+        window.playTrack = (index) => {
+            if (currentTrackIndex === index && isMusicPlaying) { audio.pause(); isMusicPlaying = false; } else { audio.src = musicTracks[index].url; currentTrackIndex = index; audio.play().then(() => isMusicPlaying = true).catch(e => console.log("Auto-play blocked:", e)); }
+            updateMusicUI();
+        };
+        window.setVolume = (val) => audio.volume = val;
+        function updateMusicUI() {
+            document.querySelectorAll('.music-track').forEach(el => { el.classList.remove('playing'); el.querySelector('.playing-indicator').style.opacity = '0'; });
+            const active = document.getElementById(`track-${currentTrackIndex}`);
+            if (isMusicPlaying && active) { active.classList.add('playing'); active.querySelector('.playing-indicator').style.opacity = '1'; document.getElementById('music-indicator').classList.remove('hidden'); } else { document.getElementById('music-indicator').classList.add('hidden'); }
+        }
+
+        window.showScreen = (id) => {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('main-header').classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => document.querySelectorAll('.screen').forEach(s => s.style.display = 'none'), 300);
+            setTimeout(() => { const target = document.getElementById(`screen-${id}`); target.style.display = 'flex'; setTimeout(() => target.classList.add('active'), 50); }, 300);
+            if(id === 'home') document.getElementById('bg-decoration').innerHTML = ''; else document.getElementById('bg-decoration').innerHTML = '';
+            if(id === 'coupons') { window.renderCoupons(); if(window.startTimerInterval) window.startTimerInterval(); } else { if(window.stopTimerInterval) window.stopTimerInterval(); }
+            if(id === 'vault') { window.renderVault(); }
+            if(id === 'monopoly') { window.renderMonopolyBoard(); }
+            if(id === 'setup') document.getElementById('main-header').classList.add('opacity-0', 'pointer-events-none');
+            
+            // CALL PANEL SHOW/HIDE LOGIC
+            if(id !== 'home' && id !== 'setup' && window.state.isMultiplayer) {
+                document.getElementById('call-panel').classList.remove('hidden');
+            } else {
+                 document.getElementById('call-panel').classList.add('hidden');
+            }
+            if(window.lucide) lucide.createIcons(); 
+        };
+        
+        window.startGameSuite = () => {
+            window.state.names.Him = document.getElementById('input-him').value.trim() || "Him";
+            window.state.names.Her = document.getElementById('input-her').value.trim() || "Her";
+            document.getElementById('welcome-msg').textContent = `For ${window.state.names.Him} & ${window.state.names.Her}`;
+            window.showScreen('home'); if(!isMusicPlaying) window.playTrack(0);
+        };
+        window.goToHome = () => window.showScreen('home');
+
+        // --- NEW VIDEO/MIC CONTROLS (Multiplayer) ---
+        window.toggleVideo = () => {
+            if (!window.localStream) return;
+            const videoTrack = window.localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                videoTrack.enabled = !videoTrack.enabled;
+                const icon = document.getElementById('icon-video');
+                icon.setAttribute('data-lucide', videoTrack.enabled ? 'video' : 'video-off');
+                icon.classList.toggle('text-red-400', videoTrack.enabled);
+                icon.classList.toggle('text-gray-400', !videoTrack.enabled);
+                lucide.createIcons();
+                window.showFeedback(videoTrack.enabled ? "Video On" : "Video Off");
+            }
+        };
+
+        window.toggleAudio = () => {
+            if (!window.localStream) return;
+            const audioTrack = window.localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                audioTrack.enabled = !audioTrack.enabled;
+                const icon = document.getElementById('icon-mic');
+                icon.setAttribute('data-lucide', audioTrack.enabled ? 'mic' : 'mic-off');
+                icon.classList.toggle('text-green-400', audioTrack.enabled);
+                icon.classList.toggle('text-gray-400', !audioTrack.enabled);
+                lucide.createIcons();
+                window.showFeedback(audioTrack.enabled ? "Mic Unmuted" : "Mic Muted");
+            }
+        };
+        
+        // ERROR HANDLER FOR MEDIA
+        function handleMediaError(err) {
+            console.error("Media Error:", err);
+            if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                 window.showFeedback(`Media access blocked! Check browser permissions.`, true);
+            } else {
+                 window.showFeedback(`Media not found. You can see partner but they can't see you.`, true);
+            }
+        }
+
+        window.closeMediaStream = () => {
+            if (window.localStream && window.localStream.getTracks) {
+                window.localStream.getTracks().forEach(track => track.stop());
+            }
+            window.localStream = null;
+            document.getElementById('call-panel').classList.add('hidden');
+        };
+
+        // --- MULTIPLAYER P2P LOGIC ---
+        window.updateMultiplayerUI = () => { 
+            const dot = document.getElementById('mp-connected-dot');
+            const icon = document.getElementById('mp-status-icon');
+            if (window.state.isMultiplayer) {
+                dot.classList.remove('bg-red-500'); dot.classList.add('bg-green-500'); icon.classList.add('text-green-300');
+            } else {
+                dot.classList.remove('bg-green-500'); dot.classList.add('bg-red-500'); icon.classList.remove('text-green-300');
+            }
+        };
+        
+        function sendStateUpdate(type, payload = {}) {
+            if (window.state.isMultiplayer && window.state.connection) {
+                try { window.state.connection.send({ type, payload }); } catch (e) { console.error("Failed to send data:", e); window.showFeedback("Connection lost!", true); window.state.isMultiplayer = false; window.updateMultiplayerUI(); }
+            }
+        }
+
+        function handleReceivedData(data) {
+            console.log("Received data:", data.type, data.payload);
+            const { type, payload } = data;
+            switch (type) {
+                case 'INIT_NAMES':
+                    const partnerRole = window.state.myRole === 'Him' ? 'Her' : 'Him';
+                    window.state.names[partnerRole] = payload.partnerName;
+                    document.getElementById('input-him').value = window.state.names.Him;
+                    document.getElementById('input-her').value = window.state.names.Her;
+                    window.startGameSuite(); 
+                    window.showFeedback(`Connected with ${window.state.names[partnerRole]}!`);
+                    if (!window.state.isHost) { sendStateUpdate('SYNC_STATE_REQUEST'); } else { sendStateUpdate('SYNC_FULL_STATE', { monopoly: window.state.monopoly, vault: savedVault, couponStatus: couponStatus, todTurn: window.state.todTurn }); window.showMultiplayerStep(5); }
+                    break;
+                case 'SYNC_STATE_REQUEST':
+                    if (window.state.isHost) { sendStateUpdate('SYNC_FULL_STATE', { monopoly: window.state.monopoly, vault: savedVault, couponStatus: couponStatus, todTurn: window.state.todTurn}); }
+                    break;
+                case 'SYNC_FULL_STATE':
+                    window.state.monopoly = payload.monopoly;
+                    savedVault = payload.vault;
+                    couponStatus = payload.couponStatus;
+                    window.state.todTurn = payload.todTurn || 'Him';
+                    localStorage.setItem('contractVault', JSON.stringify(savedVault));
+                    localStorage.setItem('couponStatus', JSON.stringify(couponStatus));
+                    window.renderMonopolyBoard(); window.renderCoupons(); window.todResetUI(); window.showMultiplayerStep(5);
+                    break;
+                case 'UPDATE_MONOPOLY':
+                    window.state.monopoly = payload;
+                    window.updateMonopolyTokens();
+                    window.renderMonopolyBoard(); 
+                    document.getElementById('mono-msg').textContent = `Partner rolled a ${payload.lastRoll}. ${window.state.names[window.state.monopoly.turn]}'s turn now.`;
+                    const newPos = window.state.monopoly.turn === 'Him' ? window.state.monopoly.p1 : window.state.monopoly.p2; // Prev pos before turn switch? No, payload has updated pos.
+                    // Correct logic: Turn has already switched in sender. So if turn is Her, Him just moved.
+                    const movedPlayerRole = window.state.monopoly.turn === 'Him' ? 'Her' : 'Him'; 
+                    const pos = movedPlayerRole === 'Him' ? window.state.monopoly.p1 : window.state.monopoly.p2;
+                    const tile = monoMap.find(t => t.id === pos);
+                    if(tile) { const centerText = document.getElementById('mono-active-desc'); if(centerText) centerText.textContent = tile.detail; }
+                    break;
+                case 'UPDATE_VAULT':
+                    savedVault = payload.vault; couponStatus = payload.couponStatus;
+                    localStorage.setItem('contractVault', JSON.stringify(savedVault)); localStorage.setItem('couponStatus', JSON.stringify(couponStatus));
+                    window.showFeedback("Vault/Coupon update received!"); window.renderVault(); window.renderCoupons();
+                    break;
+                case 'MONOPOLY_WIN':
+                    window.showFeedback(`👑 ${payload.winner} Won Monopoly!`); setTimeout(() => { window.showVault(); }, 1500);
+                    break;
+                case 'TOD_ACTION':
+                    document.getElementById('tod-turn').textContent = `${window.state.names[window.state.todTurn]}'s Turn`;
+                    document.getElementById('tod-choice-btns').classList.add('hidden');
+                    document.getElementById('tod-result').classList.remove('hidden'); document.getElementById('tod-result').classList.add('flex');
+                    document.getElementById('tod-type-badge').textContent = payload.type; document.getElementById('tod-text').textContent = payload.text;
+                    document.querySelector('#tod-result button').disabled = (window.state.todTurn !== window.state.myRole);
+                    break;
+                case 'TOD_NEXT':
+                    window.state.todTurn = payload.turn; window.todResetUI(); window.showFeedback(`It is now ${window.state.names[window.state.todTurn]}'s turn!`);
+                    break;
+                case 'CARD_ROLL_START':
+                    document.getElementById('mystery-dice-box').classList.add('mystery-dice-rolling');
+                    document.getElementById('active-card').classList.remove('visible', 'flipped');
+                    document.getElementById('card-placeholder').style.display = 'block';
+                    document.getElementById('card-placeholder').textContent = "Partner Rolling...";
+                    break;
+                case 'CARD_REVEAL':
+                    document.getElementById('mystery-dice-box').classList.remove('mystery-dice-rolling');
+                    document.getElementById('dice-val').textContent = payload.roll;
+                    window.revealCard(payload.index);
+                    break;
+                case 'RPS_MOVE':
+                    if (payload.couponId === window.state.rps.currentCoupon?.id) {
+                         if (payload.role === 'Him') {
+                             window.state.rps.p1Move = payload.move;
+                             window.showFeedback(`${window.state.names.Him} moved! Now your turn.`);
+                             document.getElementById('p1-name-display').textContent = `${window.state.names.Her}'s Turn (Your Move!)`;
+                             document.querySelectorAll('.rps-btn').forEach(btn => btn.disabled = (window.state.myRole !== 'Her'));
+                         } else if (payload.role === 'Her' && window.state.rps.p1Move) {
+                             window.state.rps.p2Move = payload.move;
+                             window.showFeedback(`${window.state.names.Her} moved! Showing result...`);
+                             window.startRPSShowdown(window.state.rps.p1Move, window.state.rps.p2Move);
+                         }
+                    }
+                    break;
+                case 'RPS_WIN_SYNC':
+                    savedVault = payload.vault; couponStatus = payload.couponStatus;
+                    localStorage.setItem('contractVault', JSON.stringify(savedVault)); localStorage.setItem('couponStatus', JSON.stringify(couponStatus));
+                    window.renderCoupons();
+                    break;
+            }
+        }
+        
+        window.openMultiplayerModal = () => {
+            if (window.state.isMultiplayer) {
+                window.showMultiplayerStep(5); 
+                document.getElementById('mp-host-info').textContent = window.state.isHost ? `${window.state.names.Him} (You)` : `${window.state.names.Him} (Partner)`;
+                document.getElementById('mp-guest-info').textContent = window.state.isHost ? `${window.state.names.Her} (Partner)` : `${window.state.names.Her} (You)`;
+                document.getElementById('multiplayer-modal').classList.add('active');
+            } else {
+                document.getElementById('mp-player-name').value = document.getElementById('input-him').value;
+                document.getElementById('mp-player-gender').value = 'Him';
+                window.showMultiplayerStep(1);
+            }
+        };
+        window.closeMultiplayerModal = (start = false) => { document.getElementById('multiplayer-modal').classList.remove('active'); if (start) { window.showScreen('home'); } else { window.closeMediaStream(); } };
+        window.showMultiplayerStep = (step) => { ['1', '2', '3', '4', '5'].forEach(s => document.getElementById(`mp-step-${s}`).classList.add('hidden')); document.getElementById(`mp-step-${step}`).classList.remove('hidden'); document.getElementById('multiplayer-modal').classList.add('active'); if (step === 2) { const name = document.getElementById('mp-player-name').value.trim() || "Player"; document.getElementById('mp-welcome-msg').textContent = `Welcome, ${name}! Now, choose your role: Dominant or Submissive.`; } if(window.lucide) lucide.createIcons(); };
+
+        window.hostGame = () => {
+            window.state.isHost = true; window.state.myRole = document.getElementById('mp-player-gender').value;
+            const myName = document.getElementById('mp-player-name').value.trim() || "Player";
+            window.state.names[window.state.myRole] = myName; 
+            document.getElementById('input-him').value = window.state.names.Him; document.getElementById('input-her').value = window.state.names.Her;
+            window.showMultiplayerStep(4); document.getElementById('mp-status-heading').textContent = "Hosting Game..."; document.getElementById('mp-status-desc').textContent = "Generating room code (ID)..."; document.getElementById('mp-host-code-display').classList.remove('hidden');
+            window.initPeer(true);
+        };
+        window.joinGame = () => {
+            window.state.isHost = false; window.state.myRole = document.getElementById('mp-player-gender').value;
+            const myName = document.getElementById('mp-player-name').value.trim() || "Player"; const peerId = document.getElementById('mp-join-code').value.trim();
+            if (!peerId) { window.showFeedback("Enter the Host's Secret Key.", true); return; }
+            window.state.names[window.state.myRole] = myName; 
+            document.getElementById('input-him').value = window.state.names.Him; document.getElementById('input-her').value = window.state.names.Her;
+            window.showMultiplayerStep(4); document.getElementById('mp-status-heading').textContent = "Joining Room..."; document.getElementById('mp-status-desc').textContent = `Connecting to: ${peerId}`; document.getElementById('mp-host-code-display').classList.add('hidden');
+            window.initPeer(false, peerId);
+        };
+        
+        window.initPeer = (isHost, connectToId = null) => {
+            // STUN SERVERS FOR BETTER CONNECTION
+            const peerConfig = {
+                debug: 2,
+                config: { iceServers: [ { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' } ] }
+            };
+            if (window.state.myPeer) { window.state.myPeer.destroy(); }
+            try { window.state.myPeer = new Peer(undefined, peerConfig); } catch (e) { console.error("PeerJS initialization error:", e); window.showFeedback("Connection failed.", true); window.closeMultiplayerModal(); return; }
+
+            window.state.myPeer.on('open', (id) => {
+                window.state.peerId = id;
+                document.getElementById('mp-peer-id').textContent = id;
+                document.getElementById('mp-status-desc').textContent = isHost ? "Room Code generated. Waiting for partner..." : `Connecting to Host: ${connectToId}`;
+                if (isHost) {
+                    window.state.myPeer.on('connection', (conn) => { window.state.connection = conn; setupConnection(conn); });
+                } else if (connectToId) {
+                    const conn = window.state.myPeer.connect(connectToId); window.state.connection = conn; setupConnection(conn);
+                }
+            });
+            window.state.myPeer.on('error', (err) => { console.error("PeerJS Error:", err); window.showFeedback(`Connection Error: ${err.type}`, true); window.state.isMultiplayer = false; window.updateMultiplayerUI(); });
+            window.state.myPeer.on('disconnected', () => { console.log("PeerJS Disconnected"); window.state.isMultiplayer = false; window.updateMultiplayerUI(); window.showFeedback("Disconnected.", true); });
+        };
+
+        async function setupConnection(conn) {
+            let stream = null; 
+            let mediaSuccess = false;
+
+            // ADAPTIVE MEDIA LOGIC
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                mediaSuccess = true;
+            } catch (e) {
+                console.warn("Media access blocked or unavailable (PC?). Proceeding with Audio Only or None.");
+                try {
+                     stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                     mediaSuccess = true;
+                     window.showFeedback("Video unavailable. Using Audio only.");
+                } catch(e2) {
+                     mediaSuccess = false; // No media at all
+                     handleMediaError(e2);
+                }
+            }
+            
+            if (mediaSuccess && stream) {
+                 window.localStream = stream;
+                 document.getElementById('local-video').srcObject = stream;
+                 document.getElementById('btn-video-toggle').disabled = false;
+                 document.getElementById('btn-audio-toggle').disabled = false;
+            } else {
+                 window.localStream = null; 
+                 document.getElementById('btn-video-toggle').disabled = true;
+                 document.getElementById('btn-audio-toggle').disabled = true;
+            }
+
+            conn.on('open', () => {
+                window.state.isMultiplayer = true; window.updateMultiplayerUI();
+                console.log("P2P Data Connection Established!");
+                
+                // Video Call Logic
+                if (window.state.isHost) {
+                    if (window.localStream) {
+                        window.remoteCall = window.state.myPeer.call(conn.peer, window.localStream);
+                        window.remoteCall.on('stream', remoteStream => { document.getElementById('remote-video').srcObject = remoteStream; });
+                        window.remoteCall.on('close', () => window.closeMediaStream());
+                    }
+                }
+                
+                window.state.myPeer.on('call', call => {
+                    window.remoteCall = call;
+                    if (window.localStream) { call.answer(window.localStream); } else { call.answer(); }
+                    call.on('stream', remoteStream => { document.getElementById('remote-video').srcObject = remoteStream; window.showFeedback(`Video active!`); });
+                    call.on('close', () => window.closeMediaStream());
+                });
+
+                // GUEST CALLS HOST IF GUEST HAS CAM BUT HOST DOESN'T
+                if (!window.state.isHost && window.localStream) {
+                     setTimeout(() => {
+                         if (!window.remoteCall) {
+                             const call = window.state.myPeer.call(conn.peer, window.localStream);
+                             window.remoteCall = call;
+                             call.on('stream', remoteStream => { document.getElementById('remote-video').srcObject = remoteStream; });
+                         }
+                     }, 2000);
+                }
+
+                sendStateUpdate('INIT_NAMES', { partnerName: window.state.names[window.state.myRole] });
+                conn.on('data', handleReceivedData);
+                conn.on('close', () => { window.state.isMultiplayer = false; window.updateMultiplayerUI(); window.showFeedback("Partner disconnected.", true); window.closeMediaStream(); });
+                conn.on('error', (err) => { window.state.isMultiplayer = false; window.updateMultiplayerUI(); window.closeMediaStream(); });
+            });
+        }
+
+        // SECURITY
+        window.savePasswords = () => localStorage.setItem('vaultPasswords', JSON.stringify(window.state.passwords));
+        window.openSecuritySettings = () => { window.state.tempAuth = { action: 'manage', role: null }; document.getElementById('password-modal').classList.add('active'); document.getElementById('pwd-modal-title').textContent = "Vault Security"; document.getElementById('pwd-modal-desc').textContent = "Who are you managing?"; document.getElementById('pwd-input').classList.add('hidden'); document.getElementById('pwd-change-fields').classList.add('hidden'); document.getElementById('pwd-forgot-link').classList.add('hidden'); const btnArea = document.getElementById('pwd-action-btn').parentElement; window.restoreModal = () => { btnArea.innerHTML = originalHTML; }; const originalHTML = btnArea.innerHTML; btnArea.innerHTML = `<button onclick="window.selectSecurityUser('Him')" class="flex-1 btn-gradient py-3 rounded-xl font-bold text-sm bg-blue-600">HIM ♂️</button><button onclick="window.selectSecurityUser('Her')" class="flex-1 btn-gradient py-3 rounded-xl font-bold text-sm bg-pink-600">HER ♀️</button>`; };
+        window.selectSecurityUser = (role) => { window.state.tempAuth.role = role; const hasPass = !!window.state.passwords[role]; window.restoreModal(); document.getElementById('pwd-input').classList.remove('hidden'); if (!hasPass) { document.getElementById('pwd-modal-title').textContent = `Set Password for ${role}`; document.getElementById('pwd-modal-desc').textContent = "Create a new vault password."; document.getElementById('pwd-input').placeholder = "New Password"; document.getElementById('pwd-input').value = ""; document.getElementById('pwd-action-btn').textContent = "SET PASSWORD"; document.getElementById('pwd-action-btn').onclick = window.handleSetPassword; document.getElementById('pwd-forgot-link').classList.add('hidden'); } else { document.getElementById('pwd-modal-title').textContent = `Change ${role}'s Password`; document.getElementById('pwd-modal-desc').textContent = "Enter current password to change it."; document.getElementById('pwd-input').placeholder = "Current Password"; document.getElementById('pwd-input').value = ""; document.getElementById('pwd-change-fields').classList.remove('hidden'); document.getElementById('pwd-new').value = ""; document.getElementById('pwd-action-btn').textContent = "CHANGE PASSWORD"; document.getElementById('pwd-action-btn').onclick = window.handleChangePassword; document.getElementById('pwd-forgot-link').classList.remove('hidden'); } };
+        window.initiateDelete = (contractId, winnerName) => { let role = 'Him'; if (winnerName === window.state.names.Her) role = 'Her'; else if (winnerName !== window.state.names.Him) role = 'Him'; window.state.tempAuth = { action: 'delete', targetId: contractId, role: role }; document.getElementById('password-modal').classList.add('active'); document.getElementById('pwd-input').classList.remove('hidden'); document.getElementById('pwd-change-fields').classList.add('hidden'); document.getElementById('pwd-input').value = ""; document.getElementById('pwd-forgot-link').classList.remove('hidden'); if (!window.state.passwords[role]) { document.getElementById('pwd-modal-title').textContent = "Setup Security"; document.getElementById('pwd-modal-desc').textContent = `Set a password for ${role} to secure contracts.`; document.getElementById('pwd-input').placeholder = "Create Password"; document.getElementById('pwd-action-btn').textContent = "SET & DELETE"; document.getElementById('pwd-action-btn').onclick = window.handleSetPassword; document.getElementById('pwd-forgot-link').classList.add('hidden'); } else { document.getElementById('pwd-modal-title').textContent = "Delete Contract"; document.getElementById('pwd-modal-desc').textContent = `Enter ${role}'s password to confirm deletion.`; document.getElementById('pwd-input').placeholder = "Enter Password"; document.getElementById('pwd-action-btn').textContent = "CONFIRM DELETE"; document.getElementById('pwd-action-btn').onclick = window.handleVerifyDelete; } };
+        window.handleSetPassword = () => { const input = document.getElementById('pwd-input').value; if(!input) return window.showFeedback("Password cannot be empty", true); const role = window.state.tempAuth.role; window.state.passwords[role] = input; window.savePasswords(); if (window.state.tempAuth.action === 'delete') { window.performDelete(); } else { window.showFeedback("Password Set Successfully!"); window.closePasswordModal(); } };
+        window.handleVerifyDelete = () => { const input = document.getElementById('pwd-input').value; const role = window.state.tempAuth.role; if (input === window.state.passwords[role]) { window.performDelete(); } else { window.showFeedback("Incorrect Password!", true); } };
+        window.handleChangePassword = () => { const current = document.getElementById('pwd-input').value; const newPass = document.getElementById('pwd-new').value; const role = window.state.tempAuth.role; if (current !== window.state.passwords[role]) { window.showFeedback("Incorrect Old Password!", true); return; } if (!newPass) { window.showFeedback("New password cannot be empty", true); return; } window.state.passwords[role] = newPass; window.savePasswords(); window.showFeedback("Password Changed Successfully!"); window.closePasswordModal(); };
+        window.handleForgotPass = () => { const role = window.state.tempAuth.role; document.getElementById('pwd-input').classList.add('hidden'); document.getElementById('pwd-change-fields').classList.add('hidden'); document.getElementById('pwd-forgot-link').classList.add('hidden'); const actionBtn = document.getElementById('pwd-action-btn'); const originalActionBtnText = actionBtn.textContent; const originalActionBtnHandler = actionBtn.onclick; document.getElementById('pwd-modal-title').textContent = "⚠️ CONFIRM PASSWORD WIPE ⚠️"; document.getElementById('pwd-modal-desc').innerHTML = `Resetting the password for <b>${role}</b> will PERMANENTLY DELETE ALL contracts won by ${window.state.names[role]}. Are you sure?`; actionBtn.textContent = "WIPE & RESET VAULT"; actionBtn.onclick = window.handleForgotPassConfirm; actionBtn.classList.remove('btn-gradient'); actionBtn.classList.add('bg-red-700', 'hover:bg-red-800', 'shadow-red-900/50'); const originalCancel = document.querySelector('#password-modal button:last-child').onclick; window.restoreModal = () => { document.querySelector('#password-modal button:last-child').onclick = originalCancel; document.getElementById('pwd-input').classList.remove('hidden'); actionBtn.textContent = originalActionBtnText; actionBtn.onclick = originalActionBtnHandler; actionBtn.classList.remove('bg-red-700', 'hover:bg-red-800', 'shadow-red-900/50'); actionBtn.classList.add('btn-gradient'); document.getElementById('pwd-forgot-link').classList.remove('hidden'); }; };
+        window.handleForgotPassConfirm = () => { const role = window.state.tempAuth.role; savedVault = savedVault.filter(c => { const roleName = window.state.names[role]; return c.winner !== roleName; }); localStorage.setItem('contractVault', JSON.stringify(savedVault)); window.state.passwords[role] = null; window.savePasswords(); document.getElementById('pwd-modal-title').textContent = "✅ SUCCESS"; document.getElementById('pwd-modal-desc').textContent = `Vault wiped for ${role}. Password has been reset.`; const actionBtn = document.getElementById('pwd-action-btn'); actionBtn.textContent = "CONTINUE"; actionBtn.onclick = window.closePasswordModal; actionBtn.classList.remove('bg-red-700', 'hover:bg-red-800', 'shadow-red-900/50'); actionBtn.classList.add('btn-gradient'); window.restoreModal = () => { }; window.renderVault(); };
+        window.performDelete = () => { const id = window.state.tempAuth.targetId; savedVault = savedVault.filter(c => c.id !== id); localStorage.setItem('contractVault', JSON.stringify(savedVault)); window.renderVault(); window.closePasswordModal(); window.showFeedback("Contract Deleted!"); sendStateUpdate('UPDATE_VAULT', { vault: savedVault, couponStatus: couponStatus }); };
+        window.closePasswordModal = () => { document.getElementById('password-modal').classList.remove('active'); if(window.restoreModal) window.restoreModal(); };
+
+        // Initialize App Directly
+        if(window.lucide) window.lucide.createIcons(); 
+        if(typeof window.applyTheme === 'function') window.applyTheme('red'); 
+        if(typeof window.initMusicPlayer === 'function') window.initMusicPlayer();
+        window.updateMultiplayerUI(); 
+    </script>
+
+</body>
+</html>
